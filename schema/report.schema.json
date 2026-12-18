@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Veritas evidence report v0.9.1",
+  "type": "object",
+  "properties": {
+    "transaction_hash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "chain": {
+      "enum": [
+        "robinhood",
+        "ethereum",
+        "base",
+        "hyperevm"
+      ]
+    },
+    "chain_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verdict": {
+      "enum": [
+        "provider_agreement",
+        "provider_disagreement",
+        "single_provider_only",
+        "pending_observed",
+        "not_observed",
+        "insufficient_evidence"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "const": "observed"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "chain_id": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "transaction_hash": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-f]{64}$"
+                  },
+                  "block_number": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "block_hash": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-f]{64}$"
+                  },
+                  "status": {
+                    "enum": [
+                      "success",
+                      "failed"
+                    ]
+                  },
+                  "gas_used": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-f]{40}$"
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^0x[0-9a-f]{40}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "transaction_value_wei": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  }
+                },
+                "required": [
+                  "chain_id",
+                  "transaction_hash",
+                  "block_number",
+                  "block_hash",
+                  "status",
+                  "gas_used",
+                  "from",
+                  "to",
+                  "transaction_value_wei"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "provider",
+              "state",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "enum": [
+                  "pending",
+                  "not_observed"
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "const": "unavailable"
+              },
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "state",
+              "error"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "enum": [
+            "provider_agreement",
+            "provider_disagreement",
+            "single_provider_only",
+            "pending_observed",
+            "not_observed",
+            "insufficient_evidence"
+          ]
+        },
+        "observed_receipts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_providers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receipt_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "success",
+                "failed"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transaction_value_wei": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "block_number": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finality": {
+          "const": "not_evaluated"
+        }
+      },
+      "required": [
+        "verdict",
+        "observed_receipts",
+        "total_providers",
+        "receipt_status",
+        "transaction_value_wei",
+        "block_number",
+        "finality"
+      ],
+      "additionalProperties": false
+    },
+    "display_report": {
+      "type": "string"
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "transaction_hash",
+    "chain",
+    "chain_id",
+    "verdict",
+    "observations",
+    "limitations",
+    "summary",
+    "display_report",
+    "report_sha256"
+  ],
+  "additionalProperties": false
+}
